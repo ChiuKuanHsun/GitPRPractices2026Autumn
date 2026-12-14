@@ -9,7 +9,7 @@ static bool ID1() {
     V.emplace_back("113020038", "I want to learn more about modern C++ and how to build a project");
     V.emplace_back("114065515", "I want to improve my C++ skills.");
     V.emplace_back("123000004", "Example student: I want to learn C++ and Git.");
-    V.emplace_back("t900003", "CI test C: first");
+    V.emplace_back("t900003", "CI test C: second");
 
     return isGoodVector(1, V);
 }
