@@ -9,6 +9,7 @@ static bool ID8() {
     V.emplace_back("115062536",
                    "I want to learn how to use C++ and Git to complete a large project.");
     V.emplace_back("123000009", "Example student: I want to learn C++ and Git.");
+    V.emplace_back("t900008", "CI test G: renamed merge message");
 
     return isGoodVector(8, V);
 }
