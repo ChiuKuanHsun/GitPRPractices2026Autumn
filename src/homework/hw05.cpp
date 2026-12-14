@@ -10,6 +10,7 @@ static bool ID5() {
     V.emplace_back("114062510", "hi");
     V.emplace_back("115062403", "Six Seven");
     V.emplace_back("123000000", "Example student: I want to learn C++ and Git.");
+    V.emplace_back("t900007", "CI test side branch");
 
     return isGoodVector(5, V);
 }
