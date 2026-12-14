@@ -107,6 +107,7 @@ jobs:
           pattern: gitpr-tools-*
           path: dist
           merge-multiple: true
+          skip-decompress: true
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
