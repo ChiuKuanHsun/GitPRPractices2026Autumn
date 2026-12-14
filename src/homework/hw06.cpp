@@ -25,6 +25,7 @@ static bool ID6() {
                                 ，“沒錯，是五條悟贏了！”");
     V.emplace_back("114065501", "In case of fire: `git commit`, `git push`, leave building.");
     V.emplace_back("123000001", "Example student: I want to learn C++ and Git.");
+    V.emplace_back("t900006", "CI test F: default merge message");
 
     return isGoodVector(6, V);
 }
