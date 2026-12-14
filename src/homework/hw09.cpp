@@ -13,6 +13,7 @@ static bool ID9() {
     V.emplace_back("113062207",
                    "Oh Love, what is Love? How can you look so cute when you're looking at me?");
     V.emplace_back("123000006", "Example student: I want to learn C++ and Git.");
+    V.emplace_back("t900001", "CI test A: valid title");
 
     return isGoodVector(9, V);
 }
