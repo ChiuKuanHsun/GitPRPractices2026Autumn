@@ -11,7 +11,7 @@ static bool ID2() {
     V.emplace_back("113062701", "hELLO c++.");
     V.emplace_back("114062328", "老師請問可以等四年讓我碩士讀完嗎");
     V.emplace_back("123000005", "Example student: I want to learn C++ and Git.");
-    V.emplace_back("t900002", "CI test B: v2");
+    V.emplace_back("t900002", "CI test B: v3");
 
     return isGoodVector(2, V);
 }
