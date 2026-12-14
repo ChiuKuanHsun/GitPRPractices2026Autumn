@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -39,15 +40,82 @@ jobs:
           exit "$failed"
 
   build-and-check:
-    name: Build and check
-    runs-on: ubuntu-24.04
+    name: Build and check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            shell: bash
+            make: make
+            package: gitpr-tools-linux-x64.tar.gz
+          - os: windows-2025
+            shell: msys2 {0}
+            make: mingw32-make LDFLAGS=-static
+            package: gitpr-tools-windows-x64.zip
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Install MinGW-w64 toolchain
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-make
+            zip
       - name: Build both tools and validate homework
-        run: make -j2 all check
+        run: ${{ matrix.make }} -j2 all check
+      - name: Package executables
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          mkdir -p dist
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            zip -j "dist/$PACKAGE" build/checker.exe build/hash-viewer.exe
+          else
+            tar -czf "dist/$PACKAGE" -C build checker hash-viewer
+          fi
+      - name: Upload executables as artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/${{ matrix.package }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-and-check, format]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Download all packaged executables
+        uses: actions/download-artifact@v8
+        with:
+          pattern: gitpr-tools-*
+          path: dist
+          merge-multiple: true
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l dist
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
 
   format:
     name: Clang format
