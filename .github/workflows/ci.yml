@@ -27,16 +27,39 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          pattern='^\[Add\] [^[:space:]]+$'
+          pattern='^\[Add\] ([^[:space:]]+)$'
           failed=0
-          commits=$(git rev-list "$BASE_SHA..$HEAD_SHA")
+
+          count=$(git rev-list --count "$BASE_SHA..$HEAD_SHA")
+          if [ "$count" -ne 1 ]; then
+            echo "::error::This PR must contain exactly one commit, found $count."
+            failed=1
+          fi
+
           while IFS= read -r commit; do
+            [ -n "$commit" ] || continue
             subject=$(git show -s --format=%s "$commit")
+
+            if git rev-parse -q --verify "$commit^2" > /dev/null; then
+              echo "::error::Commit $commit (\"$subject\") is a merge commit; rebase onto main instead."
+              failed=1
+              continue
+            fi
+
             if [[ ! "$subject" =~ $pattern ]]; then
-              echo "::error::Commit $commit title must use: [Add] student-ID (one space and a non-empty ID without whitespace)."
+              echo "::error::Commit $commit title \"$subject\" must use: [Add] student-ID."
+              failed=1
+              continue
+            fi
+
+            id=${BASH_REMATCH[1]}
+            if ! git diff "$commit^" "$commit" -- src/homework/ | grep '^+' |
+                 grep -F "V.emplace_back(\"$id\"," > /dev/null; then
+              echo "::error::Commit $commit says [Add] $id, but adds no V.emplace_back(\"$id\", ...) line."
               failed=1
             fi
-          done <<< "$commits"
+          done < <(git rev-list --reverse "$BASE_SHA..$HEAD_SHA")
+
           exit "$failed"
 
   build-and-check:
